@@ -8,6 +8,7 @@ import { gsap, useLazyGSAP } from "@/lib/gsap";
 import { RequestCard } from "./Cases";
 import { HQDashboard, HQPhone } from "./HQDemo";
 import { FORM, Pill, SnapSlider } from "./ui";
+import { useLpCopy } from "./copy";
 
 /* 04 · Methode: light section, interactive TyloHQ dashboard (phone app below lg) with live request cards on top. */
 
@@ -53,6 +54,7 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
 }
 
 export default function Methode() {
+  const { cta } = useLpCopy();
   const root = useRef<HTMLElement>(null);
 
   useLazyGSAP(
@@ -134,7 +136,7 @@ export default function Methode() {
           </div>
           <div className="mt-8 flex w-full flex-col items-center gap-5 sm:w-auto sm:flex-row sm:gap-10">
             <GoldButton href={FORM} className="w-full sm:w-auto">
-              Kostenlose Konkurrenz-Analyse sichern
+              {cta}
             </GoldButton>
             <a href="#vergleich" className="t-button text-[#1a1917] underline-offset-4 transition-colors hover:underline">
               So arbeitet unser System

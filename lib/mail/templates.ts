@@ -602,3 +602,80 @@ export function analyseTeamNotification(a: AnalyseLead, origin: string, source: 
     text,
   };
 }
+
+/* Partner campaign (/partner/*): qualifying enquiry from a trade business. */
+export type PartnerTeamLead = {
+  gewerk: string;
+  firma: string;
+  name: string;
+  stadt: string;
+  site: string;
+  team: string;
+  meister: string;
+  budget: string;
+  phone: string;
+  email: string;
+  message: string;
+  /** empty = prioritised; otherwise why sales should treat it as low fit */
+  lowFit: string[];
+};
+
+export function partnerTeamNotification(a: PartnerTeamLead, origin: string, source: string): Mail {
+  const tel = `tel:${a.phone.replace(/[^\d+]/g, "")}`;
+  const url = /^https?:\/\//i.test(a.site) ? a.site : `https://${a.site}`;
+  const flag = a.lowFit.length ? `Nicht priorisiert (${a.lowFit.join(", ")})` : "Priorisiert";
+  const rows: [string, string][] = [
+    ["Priorität", a.lowFit.length ? `<b style="color:#8a2a1e">${esc(flag)}</b>` : `<b style="color:#1e7a52">${flag}</b>`],
+    ["Gewerk", `<b>${esc(a.gewerk)}</b>`],
+    ["Stadt / PLZ", `<b>${esc(a.stadt)}</b>`],
+    ["Betrieb", esc(a.firma)],
+    ["Ansprechpartner", esc(a.name)],
+    ["Teamgröße", esc(a.team)],
+    ["Meisterbetrieb", esc(a.meister)],
+    ["Werbebudget / Monat", esc(a.budget)],
+    ["Telefon", `<a href="${esc(tel)}" style="color:${C.goldText};text-decoration:underline">${esc(a.phone)}</a>`],
+    ["E-Mail", `<a href="mailto:${esc(a.email)}" style="color:${C.goldText};text-decoration:underline">${esc(a.email)}</a>`],
+    ["Website", `<a href="${esc(url)}" style="color:${C.goldText};text-decoration:underline">${esc(a.site)}</a>`],
+  ];
+
+  const body = `
+    ${label(`Neue Partner-Anfrage · ${esc(a.gewerk)}`)}
+    ${h1(`${esc(a.firma)} will ${accent(esc(a.stadt))} sichern.`)}
+    ${p(`${esc(a.gewerk)} · ${esc(a.stadt)} · ${esc(flag)}`, "margin-bottom:20px")}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 26px;border-top:1px solid ${C.line}">
+      ${rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:11px 0;border-bottom:1px solid ${C.line};width:150px;font:500 13px/20px ${SANS};color:${C.faint};vertical-align:top">${k}</td><td style="padding:11px 0;border-bottom:1px solid ${C.line};font:400 15px/20px ${SANS};color:${C.ink}">${v}</td></tr>`,
+        )
+        .join("")}
+    </table>
+    ${a.message ? `${label("Nachricht")}<div style="margin:0 0 26px;padding:16px 20px;background:${C.cream};border-left:3px solid ${C.gold};border-radius:4px 12px 12px 4px;font:400 15px/24px ${SANS};color:${C.ink};white-space:pre-wrap">${esc(a.message)}</div>` : ""}
+    <div>${button(tel, "Jetzt anrufen")}</div>`;
+
+  const footer = `Eingegangen am ${when()} über ${esc(source)}.`;
+  const text = [
+    `Neue Partner-Anfrage · ${a.gewerk}`,
+    "",
+    `Priorität: ${flag}`,
+    `Gewerk: ${a.gewerk}`,
+    `Stadt / PLZ: ${a.stadt}`,
+    `Betrieb: ${a.firma}`,
+    `Ansprechpartner: ${a.name}`,
+    `Teamgröße: ${a.team}`,
+    `Meisterbetrieb: ${a.meister}`,
+    `Werbebudget / Monat: ${a.budget}`,
+    `Telefon: ${a.phone}`,
+    `E-Mail: ${a.email}`,
+    `Website: ${a.site}`,
+    ...(a.message ? ["", "Nachricht:", a.message] : []),
+    "",
+    `Eingegangen am ${when()} über ${source}.`,
+  ].join("\n");
+
+  return {
+    subject: `${a.lowFit.length ? "[Nicht priorisiert] " : ""}Partner ${a.gewerk}: ${a.firma} in ${a.stadt}`,
+    html: layout({ preheader: `${a.gewerk} in ${a.stadt}, ${flag}`, badge: "Partner", body, footer, origin }),
+    text,
+  };
+}

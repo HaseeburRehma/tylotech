@@ -27,6 +27,7 @@ import { GoldButton } from "@/components/branche/ui";
 import { CONTACT } from "@/lib/contact";
 import { gsap, useLazyGSAP } from "@/lib/gsap";
 import { FORM, GoogleG, Pill, SnapSlider, Stars } from "./ui";
+import { useLpCopy, type TradeTile } from "./copy";
 
 const head = (st: (t: string, s?: string) => object) => gsap.from(".lp-head > *", { y: 26, opacity: 0, duration: 0.85, ease: "power3.out", stagger: 0.1, scrollTrigger: st(".lp-head") });
 const st = (trigger: string, start = "top 82%") => ({ trigger, start, toggleActions: "play none none none" });
@@ -126,6 +127,7 @@ export function Vergleich() {
 /* ---------- 06 · Gründer ---------- */
 
 export function Gruender() {
+  const { cta } = useLpCopy();
   const root = useRef<HTMLElement>(null);
   useLazyGSAP(
     () => {
@@ -168,7 +170,7 @@ export function Gruender() {
             ))}
           </ul>
           <GoldButton href={FORM} className="mt-2 w-full sm:w-auto">
-            Kostenlose Konkurrenz-Analyse sichern
+            {cta}
           </GoldButton>
         </div>
       </Container>
@@ -196,9 +198,24 @@ const MORE = [
   { icon: LayoutPanelTop, label: "Trockenbau" },
   { icon: Hammer, label: "Schreiner und Tischler" },
 ];
+function TradeCard({ g }: { g: TradeTile }) {
+  return (
+    <article className="lpw-card group h-full overflow-hidden rounded-[22px] border border-[#eeedea] bg-white shadow-[0_1px_2px_rgba(8,34,44,0.04)] transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgba(8,34,44,0.35)]">
+      <div className="relative h-[210px] overflow-hidden rounded-[18px] sm:h-[258px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={g.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,14,13,0)_45%,rgba(15,14,13,0.75)_100%)]" />
+        <h3 className="absolute inset-x-5 bottom-[18px] font-display text-[17px] font-medium leading-[23px] tracking-[-0.3px] text-white">{g.label}</h3>
+      </div>
+      <p className="t-body-s px-5 pb-6 pt-5 text-[#5c5954]">{g.text}</p>
+    </article>
+  );
+}
+
 const CITIES = ["Düsseldorf", "Köln", "Essen", "Dortmund", "Duisburg", "Bochum", "Wuppertal", "Mönchengladbach", "Neuss", "Krefeld", "Oberhausen", "Solingen", "Leverkusen"];
 
 export function Gewerke() {
+  const { tradeTiles, tradeTitle, tradeText } = useLpCopy();
   const root = useRef<HTMLElement>(null);
   useLazyGSAP(
     () => {
@@ -217,28 +234,32 @@ export function Gewerke() {
         <div className="lp-head flex max-w-[640px] flex-col items-start gap-[18px]">
           <Pill icon={Wrench}>Für welche Betriebe</Pill>
           <h2 className="t-h2 text-[#1a1917]">
-            Für diese Gewerke <span className="t-serif text-[#94713f]">bauen wir</span> das System.
+            {tradeTitle.lead}
+            <span className="t-serif text-[#94713f]">{tradeTitle.accent}</span>
+            {tradeTitle.tail}
           </h2>
-          <p className="t-body-l text-[#5c5954]">Sechs Gewerke, in denen unser System bereits läuft. Dazu weitere Betriebe, für die wir es gerade aufbauen.</p>
+          <p className="t-body-l text-[#5c5954]">{tradeText}</p>
         </div>
 
-        <div className="lpw-grid mt-10 sm:mt-14">
-          <SnapSlider label="Gewerke" className="lg:grid-cols-3 lg:gap-8">
-            {GEWERKE.map((g) => (
-              <article key={g.label} className="lpw-card group h-full overflow-hidden rounded-[22px] border border-[#eeedea] bg-white shadow-[0_1px_2px_rgba(8,34,44,0.04)] transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgba(8,34,44,0.35)]">
-                <div className="relative h-[210px] overflow-hidden rounded-[18px] sm:h-[258px]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={g.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,14,13,0)_45%,rgba(15,14,13,0.75)_100%)]" />
-                  <h3 className="absolute inset-x-5 bottom-[18px] font-display text-[17px] font-medium leading-[23px] tracking-[-0.3px] text-white">{g.label}</h3>
-                </div>
-                <p className="t-body-s px-5 pb-6 pt-5 text-[#5c5954]">{g.text}</p>
-              </article>
-            ))}
-          </SnapSlider>
-        </div>
+        {!tradeTiles && (
+          <div className="lpw-grid mt-10 sm:mt-14">
+            <SnapSlider label="Gewerke" className="lg:grid-cols-3 lg:gap-8">
+              {GEWERKE.map((g) => (
+                <TradeCard key={g.label} g={g} />
+              ))}
+            </SnapSlider>
+          </div>
+        )}
 
         <div className="lpw-more mt-12 grid grid-cols-1 gap-10 sm:mt-14 lg:grid-cols-[1fr_400px] lg:gap-16">
+          {tradeTiles ? (
+            /* single-trade page: only this trade's tile(s), next to the exclusivity card */
+            <div className={`lpw-grid grid grid-cols-1 gap-6 ${tradeTiles.length > 1 ? "sm:grid-cols-2" : ""}`}>
+              {tradeTiles.map((g) => (
+                <TradeCard key={g.label} g={g} />
+              ))}
+            </div>
+          ) : (
           <div>
             <p className="eyebrow text-[#7d7973]">Außerdem für</p>
             <ul className="mt-5 flex flex-wrap gap-3">
@@ -252,6 +273,7 @@ export function Gewerke() {
               ))}
             </ul>
           </div>
+          )}
 
           <div className="lpw-exclusive rounded-[22px] border border-[#d1aa71] bg-[#fbf6ee] p-6 sm:p-7">
             <span className="grid size-11 place-items-center rounded-[12px] bg-white shadow-[0_1px_2px_rgba(8,34,44,0.06)]">
@@ -262,10 +284,13 @@ export function Gewerke() {
               Weil wir an deinem Erfolg beteiligt sind, arbeiten wir nie für zwei Betriebe desselben Gewerks in einer Stadt. Ist dein Platz vergeben, ist er vergeben.
             </p>
             <p className="mt-5 font-mono text-[11px] uppercase leading-[16px] tracking-[0.4px] text-[#7d7973]">NRW: {CITIES.join(" · ")}</p>
-            <p className="mt-5 flex items-start gap-2 text-[13px] font-medium leading-[18px] text-[#8a2a1e]">
-              <Lock className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden />
-              Rohrreinigung in Düsseldorf und Neuss ist bereits vergeben.
-            </p>
+            {/* another trade's region; left out on the single-trade partner pages */}
+            {!tradeTiles && (
+              <p className="mt-5 flex items-start gap-2 text-[13px] font-medium leading-[18px] text-[#8a2a1e]">
+                <Lock className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden />
+                Rohrreinigung in Düsseldorf und Neuss ist bereits vergeben.
+              </p>
+            )}
           </div>
         </div>
       </Container>
@@ -364,6 +389,7 @@ export function Stimmen() {
 const AGENDA = ["Wer in deiner Stadt gerade vorne liegt", "Was dich das jeden Monat kostet", "Ob dein Platz noch frei ist"];
 
 export function Abschluss() {
+  const { formEyebrow } = useLpCopy();
   const root = useRef<HTMLElement>(null);
   useLazyGSAP(
     () => {
@@ -384,7 +410,7 @@ export function Abschluss() {
           <div className="lpa-in relative z-10 flex flex-1 flex-col items-start justify-center gap-[26px] px-6 pb-4 pt-12 sm:px-12 sm:pt-16 lg:py-20 lg:pl-20 lg:pr-10">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/[0.22] bg-white/[0.12] py-2 pl-2.5 pr-4 text-[14px] font-medium leading-[18px] tracking-[-0.2px] text-white/[0.92] backdrop-blur-md">
               <Search className="size-[15px] text-[#d8b682]" strokeWidth={1.8} aria-hidden />
-              Kostenlose Konkurrenz-Analyse
+              {formEyebrow}
             </p>
             <h2 className="t-h1 [--fs-d:54] [--lh-d:60] [--ls-d:-1.8] text-white">
               Wer gewinnt gerade <span className="t-serif text-white">die Aufträge</span> in deiner Stadt?

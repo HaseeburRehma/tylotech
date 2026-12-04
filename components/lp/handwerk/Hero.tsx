@@ -8,6 +8,8 @@ import { GoldButton } from "@/components/branche/ui";
 import { PARTNERS } from "@/lib/partners";
 import { gsap, reducedMotion, useGSAP } from "@/lib/gsap";
 import AnalyseForm from "./AnalyseForm";
+import PartnerForm from "../partner/PartnerForm";
+import { useLpCopy } from "./copy";
 import { FORM, Pill, Stars } from "./ui";
 
 /* 01 · Hero: copy + trust left, analysis form right, endless trades slider below. */
@@ -29,6 +31,7 @@ const LOGOS = ["Rohrcleaner", "Nouh-Wehres", "Lightvolt Elektrotechnik", "Sanier
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const copy = useLpCopy();
 
   useGSAP(
     () => {
@@ -64,9 +67,9 @@ export default function Hero() {
       />
       <Container className="relative grid grid-cols-1 items-start gap-10 pb-12 pt-8 sm:pt-14 lg:grid-cols-[minmax(0,640px)_minmax(0,568px)] lg:justify-between lg:gap-12 lg:pt-[88px]">
         <div className="intro-stagger flex min-w-0 flex-col items-start gap-6 sm:gap-7">
-          <Pill icon={MapPin}>Eigenes System für Handwerksbetriebe in NRW</Pill>
+          <Pill icon={MapPin}>{copy.heroPill}</Pill>
           <h1 className="t-h1 [--lh-d:57] [--ls-d:-1.7] text-[#1a1917]">
-            Mehr Aufträge für dein Handwerk,
+            {copy.heroLead}
             <br />
             <span className="t-serif text-[#94713f] md:tracking-[-0.02em]">durch unser eigenes System.</span>
           </h1>
@@ -74,7 +77,7 @@ export default function Hero() {
             Keine gekauften Leads, keine geteilten Nummern. Wir haben eine bewährte Methode und eine eigene Software gebaut, die dir laufend Anfragen aus deiner Stadt in deine eigene App liefert. Und wir nehmen nur einen Betrieb pro Gewerk und Stadt.
           </p>
           <GoldButton href={FORM} className="w-full sm:w-auto">
-            Kostenlose Konkurrenz-Analyse sichern
+            {copy.cta}
           </GoldButton>
           <div className="h-px w-full bg-[#eeedea]" />
           <div className="flex flex-col gap-3.5">
@@ -98,20 +101,31 @@ export default function Hero() {
         >
           <p className="flex items-center gap-2 eyebrow text-[#94713f]">
             <span aria-hidden className="size-2 rounded-full bg-[#1e7a52] shadow-[0_0_0_3px_rgba(30,122,82,0.15)] motion-safe:animate-pulse" />
-            Kostenlose Konkurrenz-Analyse
+            {copy.formEyebrow}
           </p>
           <h2 className="mt-3 font-display text-[clamp(21px,calc(21px_+_3_*_(100vw_-_390px)_/_1050),24px)] font-semibold leading-[1.25] tracking-[-0.7px] text-[#1a1917]">
-            Wer gewinnt gerade <span className="t-serif text-[#94713f]">die Aufträge</span> in deiner Stadt?
+            {copy.trade ? (
+              <>
+                Prüf, ob deine <span className="t-serif text-[#94713f]">Region</span> noch frei ist.
+              </>
+            ) : (
+              <>
+                Wer gewinnt gerade <span className="t-serif text-[#94713f]">die Aufträge</span> in deiner Stadt?
+              </>
+            )}
           </h2>
           <p className="t-body-s mt-2.5 text-[#5c5954]">
-            Wir prüfen deine Stadt und zeigen dir, welche Betriebe aktuell vorne liegen. Antwort innerhalb von 24 Stunden.
+            {copy.trade
+              ? "Trag dich ein, wir melden uns für ein kurzes, unverbindliches Erstgespräch. Kein Verkaufsdruck, nur die Frage, ob wir zusammenpassen."
+              : "Wir prüfen deine Stadt und zeigen dir, welche Betriebe aktuell vorne liegen. Antwort innerhalb von 24 Stunden."}
           </p>
           <div className="my-6 h-px bg-[#eeedea]" />
-          <AnalyseForm />
+          {copy.trade ? <PartnerForm trade={copy.trade} /> : <AnalyseForm />}
         </div>
       </Container>
 
       {/* trades slider, edge to edge on the right like Figma (the fifth tile is cut off) */}
+      {copy.tradeSlider ? (
       <div className="relative pb-14 sm:pb-20 lg:pb-[72px]" aria-label="Gewerke, für die unser System läuft">
         <div className="overflow-hidden">
           <div ref={track} className="flex w-max">
@@ -133,6 +147,9 @@ export default function Hero() {
           </div>
         </div>
       </div>
+      ) : (
+        <div className="pb-14 sm:pb-20 lg:pb-[72px]" />
+      )}
     </section>
   );
 }
