@@ -162,12 +162,14 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <div className="flex items-center gap-3" aria-live="polite">
-        <span className="whitespace-nowrap font-mono text-[12px] font-medium uppercase leading-4 tracking-[0.4px] text-[#7d7973]">Schritt {step} von 2</span>
-        <span className="whitespace-nowrap t-label-m text-[#1a1917]">{step === 1 ? "Dein Betrieb" : "Deine Kontaktdaten"}</span>
-        <span aria-hidden className="ml-auto flex gap-1.5">
+      <div className="flex flex-col gap-2.5" aria-live="polite">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="whitespace-nowrap font-mono text-[12px] font-medium uppercase leading-4 tracking-[0.4px] text-[#7d7973]">Schritt {step} von 2</span>
+          <span className="whitespace-nowrap t-label-m text-[#1a1917]">{step === 1 ? "Dein Betrieb" : "Deine Kontaktdaten"}</span>
+        </div>
+        <span aria-hidden className="flex gap-1.5">
           {[1, 2].map((n) => (
-            <span key={n} className={cn("h-1.5 w-5 rounded-full transition-colors sm:w-8 duration-300", n <= step ? "bg-[#c79a53]" : "bg-[#eeedea]")} />
+            <span key={n} className={cn("h-1 flex-1 rounded-full transition-colors duration-300", n <= step ? "bg-[#c79a53]" : "bg-[#eeedea]")} />
           ))}
         </span>
       </div>
@@ -254,11 +256,18 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
       <button
         type="submit"
         disabled={state === "sending"}
-        className="group relative inline-flex h-[58px] w-full items-center justify-center gap-2.5 rounded-full px-6 t-button text-white shadow-[0_10px_24px_-8px_rgba(0,46,61,0.55),inset_0_1.5px_1.5px_rgba(255,255,255,0.18),inset_0_-1.5px_1.5px_rgba(0,0,0,0.25)] transition-[filter,translate] duration-200 [background:linear-gradient(180deg,#2d5261_0%,#0f3442_55%,#06222c_100%)] hover:brightness-110 active:translate-y-px disabled:cursor-wait disabled:opacity-80"
+        className="group relative inline-flex h-[58px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-3 t-button sm:px-6 text-white shadow-[0_10px_24px_-8px_rgba(0,46,61,0.55),inset_0_1.5px_1.5px_rgba(255,255,255,0.18),inset_0_-1.5px_1.5px_rgba(0,0,0,0.25)] transition-[filter,translate] duration-200 [background:linear-gradient(180deg,#2d5261_0%,#0f3442_55%,#06222c_100%)] hover:brightness-110 active:translate-y-px disabled:cursor-wait disabled:opacity-80"
       >
         {state === "sending" ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
-        {state === "sending" ? "Wird gesendet …" : step === 1 ? "Weiter zu Schritt 2" : "Kostenlose Standort-Prüfung sichern"}
-        {state !== "sending" && <ArrowRight className="size-[18px] transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />}
+        {state === "sending" ? (
+          "Wird gesendet …"
+        ) : step === 1 ? (
+          "Weiter zu Schritt 2"
+        ) : (
+          // the long label shrinks with the screen so it stays on one line on phones
+          <span className="text-[clamp(11px,calc((100vw_-_126px)/18),16px)] sm:text-[length:inherit]">Kostenlose Standort-Prüfung sichern</span>
+        )}
+        {state !== "sending" && <ArrowRight className={cn("size-[18px] flex-none transition-transform duration-200 group-hover:translate-x-0.5", step === 2 && "max-sm:hidden")} strokeWidth={2} aria-hidden />}
       </button>
 
       {step === 2 && state !== "sending" && (
