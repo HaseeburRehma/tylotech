@@ -300,16 +300,109 @@ export function Gewerke() {
 
 /* ---------- 08 · Stimmen ---------- */
 
+/* the other published reviews from the home page, shown only in the partner pages' marquee */
+const googleReview = (key: string, text: string) => (
+  <figure key={key} className="lps-card flex h-full flex-col gap-4 rounded-[18px] border border-[#e2e0dc] bg-white px-7 py-[26px]">
+    <div className="flex items-center justify-between">
+      <Stars />
+      <GoogleG size={20} />
+    </div>
+    <blockquote className="t-body-m text-[#5c5954]">{text}</blockquote>
+    <figcaption className="mt-auto flex items-center gap-3">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/lp/handwerk/avatar-google.webp" alt="" loading="lazy" className="size-[38px] rounded-full border border-[#eeedea] object-cover" />
+      <span>
+        <span className="block t-label-m text-[#1a1917]">Google-Rezension</span>
+        <span className="block t-body-xs text-[#7d7973]">verifiziert, 5 von 5</span>
+      </span>
+    </figcaption>
+  </figure>
+);
+const MORE_REVIEWS = [
+  <figure key="fa" className="lps-card flex h-full flex-col gap-[22px] rounded-[20px] border border-[#e2e0dc] bg-white px-7 py-[30px] sm:px-8">
+    <Quote className="size-[26px] text-[#c79a53]" fill="currentColor" strokeWidth={0} aria-hidden />
+    <blockquote className="t-body-l text-[#1a1917]">Ich empfehle jedem Unternehmen, das Struktur und Wachstum braucht, sich an TyloTech zu wenden.</blockquote>
+    <div className="mt-auto h-px bg-[#eeedea]" />
+    <figcaption className="flex items-center gap-3.5">
+      <span aria-hidden className="flex size-12 items-center justify-center rounded-full border border-[#eeedea] bg-[#f6f5f3] t-label-m text-[#94713f]">FA</span>
+      <span>
+        <span className="block t-label-l text-[#1a1917]">Fahrschule Abgefahrn</span>
+        <span className="block t-body-s text-[#7d7973]">Fahrschule, Düsseldorf</span>
+      </span>
+    </figcaption>
+  </figure>,
+  googleReview("g2", "Endlich eine Agentur, die Ergebnisse liefert statt Ausreden. Klare Kommunikation, schnelle Umsetzung, alles nachvollziehbar."),
+  googleReview("g3", "Top Betreuung von Anfang an. Man merkt, dass hier mitgedacht wird und nicht nur abgerechnet."),
+];
+
 export function Stimmen() {
+  const { trade } = useLpCopy();
   const root = useRef<HTMLElement>(null);
   useLazyGSAP(
     () => {
       head(st);
+      if (trade) {
+        gsap.from(".lps-grid", { y: 40, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: st(".lps-grid") });
+        return;
+      }
       gsap.from(".lps-card", { y: 40, opacity: 0, duration: 0.85, ease: "power3.out", stagger: 0.12, scrollTrigger: st(".lps-grid") });
     },
     { scope: root },
   );
   const reviews = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`;
+  const cards = [
+    <div key="g" className="lps-card flex h-full flex-col items-start gap-[18px] rounded-[20px] border border-[#e2e0dc] bg-white p-7 sm:p-8">
+      <div className="flex items-center gap-2.5">
+        <GoogleG />
+        <span className="text-[14px] font-medium leading-5 text-[#5c5954]">Google-Bewertungen</span>
+      </div>
+      <div className="flex items-center gap-3.5">
+        <span className="font-display text-[52px] font-semibold leading-[56px] tracking-[-1.8px] text-[#1a1917]">5,0</span>
+        <span className="flex flex-col gap-1">
+          <Stars />
+          <span className="text-[13px] leading-[18px] text-[#7d7973]">aus 31 Bewertungen</span>
+        </span>
+      </div>
+      <p className="t-body-s text-[#5c5954]">Wir bitten nach jedem abgeschlossenen Projekt um eine ehrliche Bewertung, auch dann, wenn nicht alles glattgelaufen ist.</p>
+      <a
+        href={reviews}
+        target="_blank"
+        rel="noopener"
+        className="group mt-auto inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#1a1917] bg-white px-5 t-button sm:px-[22px] text-[#1a1917] transition-colors hover:bg-[#f6f5f3]"
+      >
+        Alle Bewertungen ansehen
+        <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </a>
+    </div>,
+    <figure key="e" className="lps-card flex h-full flex-col gap-[22px] rounded-[20px] border border-[#e2e0dc] bg-white px-7 py-[30px] sm:px-8">
+      <Quote className="size-[26px] text-[#c79a53]" fill="currentColor" strokeWidth={0} aria-hidden />
+      <blockquote className="t-body-l text-[#1a1917]">TyloTech ist das Gegenteil der trägen Servicewüste Deutschland.</blockquote>
+      <div className="h-px bg-[#eeedea]" />
+      <figcaption className="flex items-center gap-3.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/lp/handwerk/avatar-enes.webp" alt="" loading="lazy" className="size-12 rounded-full border border-[#eeedea] object-cover object-top" />
+        <span>
+          <span className="block t-label-l text-[#1a1917]">Enes Seker</span>
+          <span className="block t-body-s text-[#7d7973]">Crusty Slices, Köln</span>
+        </span>
+      </figcaption>
+    </figure>,
+    <figure key="r" className="lps-card flex h-full flex-col gap-4 rounded-[18px] border border-[#e2e0dc] bg-white px-7 py-[26px]">
+      <div className="flex items-center justify-between">
+        <Stars />
+        <GoogleG size={20} />
+      </div>
+      <blockquote className="t-body-m text-[#5c5954]">Ich bin persönlich immer sehr skeptisch, aber hier wurde ich positiv überrascht. Er reagiert auf Nachrichten und Anliegen zeitnah.</blockquote>
+      <figcaption className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/lp/handwerk/avatar-google.webp" alt="" loading="lazy" className="size-[38px] rounded-full border border-[#eeedea] object-cover" />
+        <span>
+          <span className="block t-label-m text-[#1a1917]">Google-Rezension</span>
+          <span className="block t-body-xs text-[#7d7973]">verifiziert, 5 von 5</span>
+        </span>
+      </figcaption>
+    </figure>,
+  ];
 
   return (
     <section id="stimmen" ref={root} className="scroll-mt-20 bg-[#f6f5f3] py-14 sm:py-24 lg:py-28">
@@ -323,61 +416,26 @@ export function Stimmen() {
         </div>
 
         <div className="lps-grid mt-10 sm:mt-14">
-          <SnapSlider label="Kundenstimmen" className="lg:grid-cols-3 lg:gap-6">
-            {[
-              <div key="g" className="lps-card flex h-full flex-col items-start gap-[18px] rounded-[20px] border border-[#e2e0dc] bg-white p-7 sm:p-8">
-                <div className="flex items-center gap-2.5">
-                  <GoogleG />
-                  <span className="text-[14px] font-medium leading-5 text-[#5c5954]">Google-Bewertungen</span>
-                </div>
-                <div className="flex items-center gap-3.5">
-                  <span className="font-display text-[52px] font-semibold leading-[56px] tracking-[-1.8px] text-[#1a1917]">5,0</span>
-                  <span className="flex flex-col gap-1">
-                    <Stars />
-                    <span className="text-[13px] leading-[18px] text-[#7d7973]">aus 31 Bewertungen</span>
-                  </span>
-                </div>
-                <p className="t-body-s text-[#5c5954]">Wir bitten nach jedem abgeschlossenen Projekt um eine ehrliche Bewertung, auch dann, wenn nicht alles glattgelaufen ist.</p>
-                <a
-                  href={reviews}
-                  target="_blank"
-                  rel="noopener"
-                  className="group mt-auto inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#1a1917] bg-white px-5 t-button sm:px-[22px] text-[#1a1917] transition-colors hover:bg-[#f6f5f3]"
-                >
-                  Alle Bewertungen ansehen
-                  <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </a>
-              </div>,
-              <figure key="e" className="lps-card flex h-full flex-col gap-[22px] rounded-[20px] border border-[#e2e0dc] bg-white px-7 py-[30px] sm:px-8">
-                <Quote className="size-[26px] text-[#c79a53]" fill="currentColor" strokeWidth={0} aria-hidden />
-                <blockquote className="t-body-l text-[#1a1917]">TyloTech ist das Gegenteil der trägen Servicewüste Deutschland.</blockquote>
-                <div className="h-px bg-[#eeedea]" />
-                <figcaption className="flex items-center gap-3.5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/lp/handwerk/avatar-enes.webp" alt="" loading="lazy" className="size-12 rounded-full border border-[#eeedea] object-cover object-top" />
-                  <span>
-                    <span className="block t-label-l text-[#1a1917]">Enes Seker</span>
-                    <span className="block t-body-s text-[#7d7973]">Crusty Slices, Köln</span>
-                  </span>
-                </figcaption>
-              </figure>,
-              <figure key="r" className="lps-card flex h-full flex-col gap-4 rounded-[18px] border border-[#e2e0dc] bg-white px-7 py-[26px]">
-                <div className="flex items-center justify-between">
-                  <Stars />
-                  <GoogleG size={20} />
-                </div>
-                <blockquote className="t-body-m text-[#5c5954]">Ich bin persönlich immer sehr skeptisch, aber hier wurde ich positiv überrascht. Er reagiert auf Nachrichten und Anliegen zeitnah.</blockquote>
-                <figcaption className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/lp/handwerk/avatar-google.webp" alt="" loading="lazy" className="size-[38px] rounded-full border border-[#eeedea] object-cover" />
-                  <span>
-                    <span className="block t-label-m text-[#1a1917]">Google-Rezension</span>
-                    <span className="block t-body-xs text-[#7d7973]">verifiziert, 5 von 5</span>
-                  </span>
-                </figcaption>
-              </figure>,
-            ]}
-          </SnapSlider>
+          {trade ? (
+            // partner pages: all published reviews, scrolling endlessly (two copies, pauses on hover)
+            <div className="lps-marquee -mx-5 overflow-hidden sm:mx-0 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
+              <div className="lps-track flex w-max items-stretch">
+                {[0, 1].map((n) => (
+                  <div key={n} aria-hidden={n === 1 || undefined} className="flex flex-none items-stretch gap-5 pr-5 sm:gap-6 sm:pr-6">
+                    {[...cards, ...MORE_REVIEWS].map((c) => (
+                      <div key={c.key} className="w-[300px] flex-none sm:w-[360px]">
+                        {c}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <SnapSlider label="Kundenstimmen" className="lg:grid-cols-3 lg:gap-6">
+              {cards}
+            </SnapSlider>
+          )}
         </div>
       </Container>
     </section>

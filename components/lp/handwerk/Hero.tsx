@@ -6,6 +6,7 @@ import Container from "@/components/ui/Container";
 import PartnerLogo from "@/components/PartnerLogo";
 import { GoldButton } from "@/components/branche/ui";
 import { PARTNERS } from "@/lib/partners";
+import { cn } from "@/lib/cn";
 import { gsap, reducedMotion, useGSAP } from "@/lib/gsap";
 import AnalyseForm from "./AnalyseForm";
 import PartnerForm from "../partner/PartnerForm";
@@ -80,18 +81,36 @@ export default function Hero() {
             {copy.cta}
           </GoldButton>
           <div className="h-px w-full bg-[#eeedea]" />
-          <div className="flex flex-col gap-3.5">
+          <div className={cn("flex flex-col gap-3.5", copy.trade && "w-full min-w-0")}>
             <div className="flex flex-wrap items-center gap-3">
               <Stars />
               <span className="t-label-l text-[#1a1917]">5,0</span>
               <span className="t-body-s text-[#5c5954]">aus 31 Google-Bewertungen</span>
             </div>
+            {copy.trade ? (
+              // partner pages: every client logo, scrolling endlessly (two copies, pauses on hover)
+              <div className="flex min-w-0 flex-col gap-3">
+                <span className="font-mono text-[12px] font-medium uppercase leading-[14px] tracking-[0.4px] text-[#7d7973]">Partnerbetriebe</span>
+                <div className="lph-logos overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+                  <div className="lph-logos-track flex w-max items-center">
+                    {[0, 1].map((copyIdx) => (
+                      <div key={copyIdx} aria-hidden={copyIdx === 1 || undefined} className="flex flex-none items-center gap-9 pr-9">
+                        {PARTNERS.map((p) => (
+                          <PartnerLogo key={p.name} partner={p} tint="#8f8a82" scale={22 / p.h} />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <span className="font-mono text-[12px] font-medium uppercase leading-[14px] tracking-[0.4px] text-[#7d7973]">Partnerbetriebe</span>
               {LOGOS.map((p) => (
                 <PartnerLogo key={p.name} partner={p} tint="#8f8a82" scale={20 / p.h} />
               ))}
             </div>
+            )}
           </div>
         </div>
 

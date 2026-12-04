@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, CircleCheck, Loader2, Phone } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, CircleCheck, Loader2, Phone } from "lucide-react";
 import Select from "@/components/ui/Select";
 import { BUDGET, MEISTER, PARTNER_TRADES, PL_LIMITS, TEAM, validatePartner, type PartnerLead, type PartnerTrade } from "@/lib/partnerLead";
 import { formAttribution } from "@/lib/attribution";
@@ -28,11 +28,15 @@ const labelCls = "mb-2 block text-[14px] font-medium leading-5 text-[#1a1917]";
 
 type TextKey = "firma" | "name" | "stadt" | "site" | "email";
 
+// two steps keep the hero card short: the qualifying questions first, then the contact
+const STEP1: (keyof PartnerLead)[] = ["firma", "stadt", "site", "team", "meister", "budget"];
+
 export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
   const [v, setV] = useState<PartnerLead>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof PartnerLead, string>>>({});
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle");
   const [booking, setBooking] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
   const [fax, setFax] = useState("");
   const opened = useRef(0);
   useEffect(() => {
@@ -44,12 +48,25 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
+  const focusFirst = (keys: string[]) => document.getElementById(`pl-${keys[0]}`)?.focus();
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const errs = validatePartner(v);
-    setErrors(errs);
-    if (Object.keys(errs).length) {
-      document.getElementById(`pl-${Object.keys(errs)[0]}`)?.focus();
+    const all = validatePartner(v);
+    if (step === 1) {
+      const errs = Object.fromEntries(Object.entries(all).filter(([k]) => STEP1.includes(k as keyof PartnerLead)));
+      setErrors(errs);
+      if (Object.keys(errs).length) return focusFirst(Object.keys(errs));
+      setStep(2);
+      // move focus into step 2 once it has rendered
+      requestAnimationFrame(() => document.getElementById("pl-name")?.focus());
+      return;
+    }
+    setErrors(all);
+    if (Object.keys(all).length) {
+      // a step-1 answer can only be wrong here if it was edited away; send the visitor back to it
+      if (Object.keys(all).some((k) => STEP1.includes(k as keyof PartnerLead))) setStep(1);
+      requestAnimationFrame(() => focusFirst(Object.keys(all)));
       return;
     }
     setState("sending");
@@ -145,16 +162,28 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-        {text("firma", "Betrieb / Firmenname", { autoComplete: "organization", placeholder: "Dein Betrieb" })}
-        {text("name", "Name Ansprechpartner", { autoComplete: "name", placeholder: "Vor- und Nachname" })}
-        {text("stadt", "Stadt / PLZ", { autoComplete: "address-level2", placeholder: "z. B. Düsseldorf" })}
-        {text("site", "Website", { inputMode: "url", autoComplete: "url", placeholder: "www.dein-betrieb.de" })}
-        {select("team", "Teamgröße", TEAM)}
-        {select("meister", "Meisterbetrieb?", MEISTER)}
+      <div className="flex items-center gap-3" aria-live="polite">
+        <span className="whitespace-nowrap font-mono text-[12px] font-medium uppercase leading-4 tracking-[0.4px] text-[#7d7973]">Schritt {step} von 2</span>
+        <span className="whitespace-nowrap t-label-m text-[#1a1917]">{step === 1 ? "Dein Betrieb" : "Deine Kontaktdaten"}</span>
+        <span aria-hidden className="ml-auto flex gap-1.5">
+          {[1, 2].map((n) => (
+            <span key={n} className={cn("h-1.5 w-5 rounded-full transition-colors sm:w-8 duration-300", n <= step ? "bg-[#c79a53]" : "bg-[#eeedea]")} />
+          ))}
+        </span>
       </div>
-      {select("budget", "Monatliches Werbebudget", BUDGET)}
 
+      {step === 1 ? (
+        <div key="s1" className="pl-step grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+          {text("firma", "Betrieb / Firmenname", { autoComplete: "organization", placeholder: "Dein Betrieb" })}
+          {text("stadt", "Stadt / PLZ", { autoComplete: "address-level2", placeholder: "z. B. Düsseldorf" })}
+          <div className="sm:col-span-2">{text("site", "Website", { inputMode: "url", autoComplete: "url", placeholder: "www.dein-betrieb.de" })}</div>
+          {select("team", "Teamgröße", TEAM)}
+          {select("meister", "Meisterbetrieb?", MEISTER)}
+          <div className="sm:col-span-2">{select("budget", "Monatliches Werbebudget", BUDGET)}</div>
+        </div>
+      ) : (
+      <div key="s2" className="pl-step flex flex-col gap-5">
+      {text("name", "Name Ansprechpartner", { autoComplete: "name", placeholder: "Vor- und Nachname" })}
       <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
         <div>
           <label htmlFor="pl-phone" className={labelCls}>
@@ -219,6 +248,8 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
         </label>
         {err("consent")}
       </div>
+      </div>
+      )}
 
       <button
         type="submit"
@@ -226,9 +257,16 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
         className="group relative inline-flex h-[58px] w-full items-center justify-center gap-2.5 rounded-full px-6 t-button text-white shadow-[0_10px_24px_-8px_rgba(0,46,61,0.55),inset_0_1.5px_1.5px_rgba(255,255,255,0.18),inset_0_-1.5px_1.5px_rgba(0,0,0,0.25)] transition-[filter,translate] duration-200 [background:linear-gradient(180deg,#2d5261_0%,#0f3442_55%,#06222c_100%)] hover:brightness-110 active:translate-y-px disabled:cursor-wait disabled:opacity-80"
       >
         {state === "sending" ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
-        {state === "sending" ? "Wird gesendet …" : "Kostenlose Standort-Prüfung sichern"}
+        {state === "sending" ? "Wird gesendet …" : step === 1 ? "Weiter zu Schritt 2" : "Kostenlose Standort-Prüfung sichern"}
         {state !== "sending" && <ArrowRight className="size-[18px] transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />}
       </button>
+
+      {step === 2 && state !== "sending" && (
+        <button type="button" onClick={() => setStep(1)} className="-mt-1 inline-flex items-center justify-center gap-1.5 self-center text-[14px] font-medium leading-5 text-[#5c5954] transition-colors hover:text-[#1a1917]">
+          <ArrowLeft className="size-4" strokeWidth={1.8} aria-hidden />
+          Zurück zu Schritt 1
+        </button>
+      )}
 
       {state === "failed" ? (
         <p className="text-center text-[13px] leading-5 text-[#c0392b]" role="alert">

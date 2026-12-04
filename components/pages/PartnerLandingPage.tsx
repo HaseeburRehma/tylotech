@@ -7,13 +7,14 @@ import { CaseNouh, CaseRohr } from "@/components/lp/handwerk/Cases";
 import Methode from "@/components/lp/handwerk/Methode";
 import { Abschluss, Gewerke, Gruender, Stimmen, Vergleich } from "@/components/lp/handwerk/Sections";
 import { FORM } from "@/components/lp/handwerk/ui";
+import CaseStack from "@/components/lp/partner/CaseStack";
 import { LpCopyProvider, type LpCopy, type TradeTile } from "@/components/lp/handwerk/copy";
 import { PARTNER_TRADES, type PartnerTrade } from "@/lib/partnerLead";
 
 /* Partner campaign pages (/partner/badsanierung, /photovoltaik, /waermepumpe): the
  * /handwerk-anfragen page with one trade, the trade's hero line and the qualifying form.
  * Everything else (cases, TyloHQ, comparison, founder, FAQ) is the same as the base page;
- * there is no trade-specific case yet, so both base cases stay in their order. */
+ * there is no trade-specific case yet, so both base cases stay in their order (stacked on scroll). */
 
 const SHK: TradeTile = {
   label: "Sanitär-, Heizungs- & SHK-Betriebe",
@@ -74,8 +75,7 @@ export default function PartnerLandingPage({ trade }: { trade: PartnerTrade }) {
       <LandingHeader cta={{ href: FORM, label: "Standort prüfen" }} note="Nur ein Betrieb pro Gewerk und Stadt" />
       <main>
         <Hero />
-        <CaseRohr />
-        <CaseNouh />
+        <CaseStack first={<CaseRohr />} second={<CaseNouh />} />
         <Methode />
         <Vergleich />
         <Gruender />

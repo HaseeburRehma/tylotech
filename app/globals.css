@@ -710,6 +710,20 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .intro-up, .intro-line, .intro-slide { animation: none; }
 }
+/* partner form: each step fades in when it replaces the other */
+.pl-step { animation: hqview 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* partner pages: the second case is see-through around its card so it stacks over the first */
+.cs-front > section { background: transparent; }
+/* partner hero: endless client-logo row, pauses while hovered */
+.lph-logos-track { animation: marqueeLeft 50s linear infinite; }
+.lph-logos:hover .lph-logos-track { animation-play-state: paused; }
+/* partner pages: endless review row, pauses while hovered */
+.lps-track { animation: marqueeLeft 70s linear infinite; }
+.lps-marquee:hover .lps-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .pl-step, .lph-logos-track, .lps-track { animation: none; }
+  .lps-marquee { overflow-x: auto; }
+}
 /* children rise one after another (industry hero copy) */
 .intro-stagger > * { animation: introUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .intro-stagger > :nth-child(2) { animation-delay: 80ms; }
