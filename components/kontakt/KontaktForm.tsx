@@ -227,7 +227,7 @@ export default function KontaktForm({ initialBranche = "" }: { initialBranche?: 
           <Err id="kf-email-err" msg={show("email")} />
         </div>
         <div>
-          <Label htmlFor="kf-phone">{t("Telefon (optional)", "Phone (optional)")}</Label>
+          <Label htmlFor="kf-phone">{t("Telefon", "Phone")}</Label>
           <div className="relative">
             <Phone aria-hidden className="pointer-events-none absolute left-[18px] top-1/2 size-5 -translate-y-1/2 text-[#5c5954]" strokeWidth={1.6} />
             <input
