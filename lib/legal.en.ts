@@ -102,7 +102,7 @@ export const DATENSCHUTZ_EN: LegalDoc = {
   title: "Privacy ",
   accent: "Policy",
   intro: "This privacy policy explains how personal data is processed on the TyloTech website.",
-  stand: "December 2023",
+  stand: "January 2027",
   sections: [
     BINDING_NOTE,
     {
@@ -354,7 +354,7 @@ export const DATENSCHUTZ_EN: LegalDoc = {
       title: "Date and updates of this privacy policy",
       blocks: [
         {
-          p: "This privacy policy is current as of December 2023. We reserve the right to update this privacy policy in due course in order to improve data protection and/or to adapt it to changes in official practice or case law.",
+          p: "This privacy policy is current as of January 2027. We reserve the right to update this privacy policy in due course in order to improve data protection and/or to adapt it to changes in official practice or case law.",
         },
       ],
     },

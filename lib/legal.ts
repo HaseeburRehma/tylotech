@@ -98,7 +98,7 @@ export const DATENSCHUTZ: LegalDoc = {
   title: "Datenschutz",
   accent: "erklärung",
   intro: "Diese Datenschutzerklärung informiert über die Verarbeitung personenbezogener Daten auf der Website von TyloTech.",
-  stand: "Dezember 2023",
+  stand: "Januar 2027",
   sections: [
     {
       id: "verantwortlicher",
@@ -349,7 +349,7 @@ export const DATENSCHUTZ: LegalDoc = {
       title: "Stand und Aktualisierung dieser Datenschutzerklärung",
       blocks: [
         {
-          p: "Diese Datenschutzerklärung hat den Stand Dezember 2023. Wir behalten uns vor, die Datenschutzerklärung zu gegebener Zeit zu aktualisieren, um den Datenschutz zu verbessern und/oder an geänderte Behördenpraxis oder Rechtsprechung anzupassen.",
+          p: "Diese Datenschutzerklärung hat den Stand Januar 2027. Wir behalten uns vor, die Datenschutzerklärung zu gegebener Zeit zu aktualisieren, um den Datenschutz zu verbessern und/oder an geänderte Behördenpraxis oder Rechtsprechung anzupassen.",
         },
       ],
     },
