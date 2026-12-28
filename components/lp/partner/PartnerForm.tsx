@@ -264,8 +264,11 @@ export default function PartnerForm({ trade }: { trade: PartnerTrade }) {
         ) : step === 1 ? (
           "Weiter zu Schritt 2"
         ) : (
-          // the long label shrinks with the screen so it stays on one line on phones
-          <span className="text-[clamp(11px,calc((100vw_-_126px)/18),16px)] sm:text-[length:inherit]">Kostenlose Standort-Prüfung sichern</span>
+          // phones get the short label so it stays on one line at full size
+          <>
+            <span className="sm:hidden">Standort-Prüfung sichern</span>
+            <span className="max-sm:hidden">Kostenlose Standort-Prüfung sichern</span>
+          </>
         )}
         {state !== "sending" && <ArrowRight className={cn("size-[18px] flex-none transition-transform duration-200 group-hover:translate-x-0.5", step === 2 && "max-sm:hidden")} strokeWidth={2} aria-hidden />}
       </button>
